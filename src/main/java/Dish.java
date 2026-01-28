@@ -2,49 +2,39 @@ import java.util.List;
 import java.util.Objects;
 
 public class Dish {
-    private Integer id;
-    private Double price;
+    private int id;
+    private Double sellingPrice; //
     private String name;
     private DishTypeEnum dishType;
-    private List<Ingredient> ingredients;
-
-    public Double getPrice() {
-        return price;
-    }
-
-    public void setPrice(Double price) {
-        this.price = price;
-    }
-
-    public Double getDishCost() {
-        double totalPrice = 0;
-        for (int i = 0; i < ingredients.size(); i++) {
-            Double quantity = ingredients.get(i).getQuantity();
-            if(quantity == null) {
-                throw new RuntimeException("...");
-            }
-            totalPrice = totalPrice + ingredients.get(i).getPrice() * quantity;
-        }
-        return totalPrice;
-    }
+    private List<DishIngredient> dishIngredients;
 
     public Dish() {
     }
 
-    public Dish(Integer id, String name, DishTypeEnum dishType, List<Ingredient> ingredients) {
+    public Dish(Integer id, String name, DishTypeEnum dishType, List<DishIngredient> dishIngredients) {
         this.id = id;
         this.name = name;
         this.dishType = dishType;
-        this.ingredients = ingredients;
+        this.dishIngredients = dishIngredients;
     }
 
-
+    // Getters et Setters
     public Integer getId() {
         return id;
     }
 
     public void setId(Integer id) {
         this.id = id;
+    }
+
+
+    public Double getSellingPrice() {
+        return sellingPrice;
+    }
+
+
+    public void setSellingPrice(Double sellingPrice) {
+        this.sellingPrice = sellingPrice;
     }
 
     public String getName() {
@@ -63,48 +53,76 @@ public class Dish {
         this.dishType = dishType;
     }
 
-    public List<Ingredient> getIngredients() {
-        return ingredients;
+
+    public List<DishIngredient> getDishIngredients() {
+        return dishIngredients;
     }
 
-    public void setIngredients(List<Ingredient> ingredients) {
-        if (ingredients == null) {
-            this.ingredients = null;
-            return;
+
+    public void setDishIngredients(List<DishIngredient> dishIngredients) {
+        this.dishIngredients = dishIngredients;
+    }
+
+
+    public List<Ingredient> getIngredients() {
+        if (dishIngredients == null) {
+            return List.of();
         }
-        for (int i = 0; i < ingredients.size(); i++) {
-            ingredients.get(i).setDish(this);
+        return dishIngredients.stream()
+                .map(DishIngredient::getIngredient)
+                .toList();
+    }
+
+    public Double getDishCost() {
+        if (dishIngredients == null || dishIngredients.isEmpty()) {
+            return 0.0;
         }
-        this.ingredients = ingredients;
+
+        double totalCost = 0.0;
+        for (DishIngredient dishIngredient : dishIngredients) {
+            if (dishIngredient.getIngredient() == null ||
+                dishIngredient.getIngredient().getPrice() == null ||
+                dishIngredient.getQuantityRequired() == null) {
+                throw new RuntimeException("Données incomplètes pour le calcul du coût");
+            }
+            totalCost += dishIngredient.getIngredient().getPrice() * dishIngredient.getQuantityRequired();
+        }
+        return totalCost;
+    }
+
+
+    public Double getGrossMargin() {
+        if (sellingPrice == null) {
+            throw new RuntimeException("Le prix de vente est nul, impossible de calculer la marge");
+        }
+        Double cost = getDishCost();
+        return sellingPrice - cost;
     }
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Dish dish = (Dish) o;
-        return Objects.equals(id, dish.id) && Objects.equals(name, dish.name) && dishType == dish.dishType && Objects.equals(ingredients, dish.ingredients);
+        return Objects.equals(id, dish.id) &&
+               Objects.equals(sellingPrice, dish.sellingPrice) &&
+               Objects.equals(name, dish.name) &&
+               dishType == dish.dishType &&
+               Objects.equals(dishIngredients, dish.dishIngredients);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, dishType, ingredients);
+        return Objects.hash(id, sellingPrice, name, dishType, dishIngredients);
     }
 
     @Override
     public String toString() {
         return "Dish{" +
                 "id=" + id +
-                ", price=" + price +
+                ", sellingPrice=" + sellingPrice +
                 ", name='" + name + '\'' +
                 ", dishType=" + dishType +
-                ", ingredients=" + ingredients +
+                ", dishIngredients=" + dishIngredients +
                 '}';
-    }
-
-    public Double getGrossMargin() {
-        if (price == null) {
-            throw new RuntimeException("Price is null");
-        }
-        return price - getDishCost();
     }
 }

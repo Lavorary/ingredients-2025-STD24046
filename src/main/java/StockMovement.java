@@ -17,6 +17,7 @@ public class StockMovement {
     public StockMovement() {
     }
 
+
     public StockMovement(Integer id, Ingredient ingredient, Double quantity, String unit, Instant creationDateTime) {
         this.id = id;
         this.ingredient = ingredient;

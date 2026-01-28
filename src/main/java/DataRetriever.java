@@ -394,4 +394,25 @@ public class DataRetriever {
             ps.executeQuery();
         }
     }
+
+
+    Ingredient saveIngredient(Ingredient toSave) {
+        String upsertIngredientSql = """
+                INSERT INTO ingredient (id, name, price, category
+                VALUES (?, ?, ?, ?::dish_type
+                ON CONFLICT (id) DO UPDATE
+                SET name = EXCLUDED.category
+                price = EXCLUDED.price
+                RETURNING id
+                """;
+
+        try (Connection con = new DBConnection().getConnection()) {
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return toSave;
+    }
+
+    ;
 }
